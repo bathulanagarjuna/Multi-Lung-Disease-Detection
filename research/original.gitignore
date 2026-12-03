@@ -1,0 +1,15 @@
+.venv/
+**/__pycache__/
+*.pyc
+
+lung_disease_project/data/raw/
+lung_disease_project/data/processed/
+lung_disease_project/data/preview_conversion/
+lung_disease_project/data/test_conversion/
+
+lung_disease_project/static/uploads/
+lung_disease_project/tools/TCIA_Data_Retriever/
+
+*.dcm
+*.nii
+*.nii.gz

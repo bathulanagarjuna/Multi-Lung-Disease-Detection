@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Lung Disease Detection — AI-Powered CT Scan Analysis</title>
+  <meta name="description" content="Research prototype for AI-assisted lung CT image classification with Grad-CAM explanations.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AB%81%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <script>try{var t=localStorage.getItem('mld-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lungGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0ff"/><stop offset="1" stop-color="#1e6fff"/></linearGradient>
+  </defs>
+</svg>
+
+<div id="healthBanner" class="banner" hidden></div>
+
+<div class="shell">
+  <!-- ============================== HEADER ============================== -->
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" data-icon="menu"></button>
+    <a class="brand" href="#dashboard" aria-label="Multi-Lung Disease Detection — dashboard">
+      <span class="brand-logo" id="brandLogo"></span>
+      <span class="brand-text">
+        <strong>Multi-Lung<br>Disease Detection</strong>
+        <small>AI-Powered CT Scan Analysis</small>
+      </span>
+    </a>
+    <div class="stats" id="statsBar">
+      <div class="stat stat-blue"><span class="stat-ic" data-icon="layers"></span><div><small>Total Scans</small><b id="statTotal">0</b></div></div>
+      <div class="stat stat-green"><span class="stat-ic" data-icon="check-circle"></span><div><small>Normal Cases</small><b id="statNormal">0</b><em id="statNormalPct">—</em></div></div>
+      <div class="stat stat-red"><span class="stat-ic" data-icon="alert"></span><div><small>Abnormal Cases</small><b id="statAbnormal">0</b><em id="statAbnormalPct">—</em></div></div>
+      <div class="stat stat-purple"><span class="stat-ic" data-icon="lungs"></span><div><small>Disease Classes</small><b id="statClasses">5</b><em>supported</em></div></div>
+    </div>
+    <div class="tagline">
+      <svg viewBox="0 0 200 50" class="ecg" aria-hidden="true"><polyline pathLength="100" points="0,28 40,28 52,28 60,8 70,46 80,18 88,28 130,28 200,28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>AI for Healthier Tomorrow</span>
+    </div>
+  </header>
+
+  <!-- ============================== SIDEBAR ============================== -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <nav>
+      <a class="nav-item" href="#dashboard" data-route="dashboard"><span data-icon="dashboard"></span><span>Dashboard</span></a>
+      <a class="nav-item" href="#new-scan" data-route="new-scan"><span data-icon="upload"></span><span>New CT Scan Analysis</span></a>
+      <a class="nav-item" href="#viewer" data-route="viewer"><span data-icon="image"></span><span>CT Scan Viewer</span></a>
+      <a class="nav-item" href="#results" data-route="results"><span data-icon="activity"></span><span>AI Prediction Results</span></a>
+      <a class="nav-item" href="#gradcam" data-route="gradcam"><span data-icon="sparkles"></span><span>Grad-CAM Visualization</span></a>
+      <a class="nav-item" href="#history" data-route="history"><span data-icon="history"></span><span>Prediction History</span></a>
+      <a class="nav-item" href="#reports" data-route="reports"><span data-icon="file-text"></span><span>Medical Reports</span></a>
+      <a class="nav-item" href="#about" data-route="about"><span data-icon="info"></span><span>About Project</span></a>
+      <a class="nav-item" href="#settings" data-route="settings"><span data-icon="settings"></span><span>Settings</span></a>
+    </nav>
+    <div class="side-art" aria-hidden="true">
+      <div class="side-lungs" id="sideLungs"></div>
+      <p>Early Detection…<br>Better Treatment…</p>
+    </div>
+  </aside>
+
+  <!-- ============================== PAGES ============================== -->
+  <main id="main" tabindex="-1">
+
+    <!-- ---------- Dashboard ---------- -->
+    <section class="page" id="page-dashboard" data-route="dashboard">
+      <div class="grid-top">
+        <article class="card" id="cardInput">
+          <header class="card-h"><span data-icon="lungs"></span><h2>CT Scan Input</h2></header>
+          <div class="input-wrap">
+            <div class="scan-frame" id="dashScan"></div>
+            <div class="thumbs" id="dashThumbs"></div>
+          </div>
+          <div class="slice-nav" id="dashNav"></div>
+        </article>
+
+        <article class="card" id="cardResults">
+          <header class="card-h"><span data-icon="bars"></span><h2>AI Prediction Results</h2></header>
+          <div id="dashPrediction"></div>
+        </article>
+
+        <article class="card card-summary" id="cardSummary">
+          <header class="card-h"><span data-icon="bulb"></span><h2>Analysis Summary</h2></header>
+          <div id="dashSummary"></div>
+        </article>
+      </div>
+
+      <article class="card" id="cardCam">
+        <header class="card-h"><span data-icon="sparkles"></span><h2>Grad-CAM Visualization – Heatmaps for All Diseases</h2>
+          <a class="link-btn" href="#gradcam">Open full viewer</a></header>
+        <div class="cam-grid" id="dashCams"></div>
+        <p class="note" id="dashCamNote"></p>
+      </article>
+
+      <div class="grid-bottom">
+        <article class="card">
+          <header class="card-h"><span data-icon="donut"></span><h2>Disease Probability Chart</h2></header>
+          <div id="dashChart"></div>
+        </article>
+        <article class="card" id="card3d">
+          <header class="card-h"><span class="badge3d">3D</span><h2>CT Views</h2>
+            <div class="seg seg-disabled" role="tablist" aria-label="CT reconstruction planes">
+              <button type="button" disabled title="Axial/Coronal/Sagittal reconstruction needs a CT volume. This version analyzes single 2D PNG/JPG images.">Axial</button>
+              <button type="button" disabled title="Needs a CT volume (not available for a 2D image).">Coronal</button>
+              <button type="button" disabled title="Needs a CT volume (not available for a 2D image).">Sagittal</button>
+            </div>
+          </header>
+          <div class="lung3d-wrap">
+            <div class="lung3d" id="lung3d"></div>
+            <div class="lung3d-side">
+              <label class="check"><input type="checkbox" id="tgLungs" checked><span>Lungs</span></label>
+              <label class="check"><input type="checkbox" id="tgAirways" checked><span>Airways</span></label>
+              <label class="check"><input type="checkbox" id="tgSpin" checked><span>Auto-rotate</span></label>
+              <div class="btn-row">
+                <button class="icon-btn" id="l3Out" title="Zoom out" aria-label="Zoom out" data-icon="zoom-out"></button>
+                <button class="icon-btn" id="l3In" title="Zoom in" aria-label="Zoom in" data-icon="zoom-in"></button>
+                <button class="icon-btn" id="l3Reset" title="Reset view" aria-label="Reset view" data-icon="reset"></button>
+                <button class="icon-btn" id="l3Full" title="Full screen" aria-label="Full screen" data-icon="maximize"></button>
+              </div>
+            </div>
+          </div>
+          <p class="note"><b>Illustrative anatomical model</b> — not reconstructed from the patient's CT. Drag to rotate, scroll to zoom.</p>
+        </article>
+        <article class="card">
+          <header class="card-h"><span data-icon="bulb"></span><h2>Key Insights</h2></header>
+          <div id="dashInsights"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- New scan ---------- -->
+    <section class="page" id="page-new-scan" data-route="new-scan" hidden>
+      <h1 class="page-title"><span data-icon="upload"></span>New CT Scan Analysis</h1>
+      <div class="grid-two">
+        <article class="card">
+          <header class="card-h"><span data-icon="image"></span><h2>Upload CT Image</h2></header>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop a CT image">
+            <span class="dz-ic" data-icon="upload"></span>
+            <h3>Drag &amp; drop a CT image here</h3>
+            <p>or</p>
+            <button class="btn primary" id="browseBtn" type="button">Browse Files</button>
+            <p class="dz-hint">PNG, JPG or JPEG · up to <span id="maxMb">10</span> MB · one 2D image at a time</p>
+            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
+          </div>
+          <div class="alert alert-error" id="uploadError" hidden role="alert"></div>
+          <div class="alert alert-info">
+            <span data-icon="info"></span>
+            <span>DICOM and NIfTI files are <b>not supported</b> in this version. Export a slice as PNG/JPG first.</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-h"><span data-icon="eye"></span><h2>Preview &amp; Analyze</h2></header>
+          <div class="preview-empty" id="prevEmpty"><span data-icon="image"></span><p>No image selected yet</p></div>
+          <div id="prevBox" hidden>
+            <div class="scan-frame scan-small" id="prevFrame">
+              <img id="prevImg" alt="Selected CT preview">
+              <div class="scan-overlay" id="scanOverlay" hidden><div class="scanline"></div><p id="scanStatus">Analyzing…</p></div>
+            </div>
+            <dl class="meta" id="prevMeta"></dl>
+            <div class="progress" id="upProgress" hidden><div id="upBar"></div></div>
+          </div>
+          <label class="field">Patient ID <small>(optional — included in the PDF report)</small>
+            <input type="text" id="patientId" maxlength="64" placeholder="e.g. P-0042" autocomplete="off">
+          </label>
+          <div class="btn-row wide">
+            <button class="btn primary big" id="analyzeBtn" disabled><span data-icon="activity"></span>Analyze CT Scan</button>
+            <button class="btn ghost" id="removeBtn" hidden><span data-icon="trash"></span>Remove image</button>
+            <button class="btn ghost" id="cancelBtn" hidden><span data-icon="x"></span>Cancel</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- Viewer ---------- -->
+    <section class="page" id="page-viewer" data-route="viewer" hidden>
+      <h1 class="page-title"><span data-icon="image"></span>CT Scan Viewer</h1>
+      <article class="card">
+        <div class="viewer-toolbar">
+          <div class="btn-row">
+            <button class="btn ghost" id="vCurrent"><span data-icon="lungs"></span>Current analysis</button>
+            <button class="btn ghost" id="vLoad"><span data-icon="upload"></span>Open image(s)…</button>
+            <input type="file" id="vFiles" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple hidden>
+          </div>
+          <div class="btn-row">
+            <button class="icon-btn" id="vZoomOut" title="Zoom out" aria-label="Zoom out" data-icon="zoom-out"></button>
+            <span class="zoom-label" id="vZoomLabel">100%</span>
+            <button class="icon-btn" id="vZoomIn" title="Zoom in" aria-label="Zoom in" data-icon="zoom-in"></button>
+            <button class="icon-btn" id="vReset" title="Reset zoom, brightness and contrast" aria-label="Reset view" data-icon="reset"></button>
+            <button class="icon-btn" id="vFull" title="Full screen" aria-label="Full screen" data-icon="maximize"></button>
+          </div>
+        </div>
+        <div class="viewer-body">
+          <div class="viewer-stage" id="vStage" tabindex="0" aria-label="CT image viewer">
+            <img id="vImg" alt="CT scan" draggable="false" hidden>
+            <div class="viewer-empty" id="vEmpty"><span data-icon="image"></span><p>No image loaded.<br>Analyze a scan, or open PNG/JPG image(s) from your computer.</p></div>
+            <div class="viewer-hud" id="vHud" hidden></div>
+          </div>
+          <aside class="viewer-side">
+            <div class="slice-nav" id="vNav"></div>
+            <label class="field">Brightness <output id="vBrightOut">100%</output>
+              <input type="range" id="vBright" min="50" max="200" value="100"></label>
+            <label class="field">Contrast <output id="vContrastOut">100%</output>
+              <input type="range" id="vContrast" min="50" max="200" value="100"></label>
+            <dl class="meta" id="vMeta"></dl>
+            <div class="seg seg-disabled seg-col" aria-label="Reconstruction planes">
+              <button type="button" disabled title="Needs a CT volume">Axial</button>
+              <button type="button" disabled title="Needs a CT volume">Coronal</button>
+              <button type="button" disabled title="Needs a CT volume">Sagittal</button>
+            </div>
+            <p class="note" id="vNote"></p>
+            <button class="btn primary" id="vAnalyze" hidden><span data-icon="activity"></span>Analyze this slice</button>
+          </aside>
+        </div>
+      </article>
+    </section>
+
+    <!-- ---------- Results ---------- -->
+    <section class="page" id="page-results" data-route="results" hidden>
+      <h1 class="page-title"><span data-icon="activity"></span>AI Prediction Results</h1>
+      <div id="resultsEmpty"></div>
+      <div id="resultsBody" class="grid-results" hidden>
+        <article class="card"><header class="card-h"><span data-icon="image"></span><h2>Analyzed Image</h2></header>
+          <div class="scan-frame scan-small" id="resScan"></div><dl class="meta" id="resMeta"></dl></article>
+        <article class="card"><header class="card-h"><span data-icon="bars"></span><h2>Prediction</h2></header>
+          <div id="resPrediction"></div>
+          <div class="btn-row wide">
+            <a class="btn primary" id="resReport" target="_blank" rel="noopener"><span data-icon="download"></span>Download PDF Report</a>
+            <a class="btn ghost" href="#gradcam"><span data-icon="sparkles"></span>View Grad-CAM</a>
+          </div></article>
+        <article class="card"><header class="card-h"><span data-icon="donut"></span><h2>Probability Chart</h2></header>
+          <div id="resChart"></div></article>
+        <article class="card span-all"><header class="card-h"><span data-icon="bulb"></span><h2>Key Insights</h2></header>
+          <div id="resInsights"></div></article>
+      </div>
+    </section>
+
+    <!-- ---------- Grad-CAM ---------- -->
+    <section class="page" id="page-gradcam" data-route="gradcam" hidden>
+      <h1 class="page-title"><span data-icon="sparkles"></span>Grad-CAM Visualization</h1>
+      <div id="gcEmpty"></div>
+      <div id="gcBody" hidden>
+        <div class="class-tabs" id="gcTabs" role="tablist"></div>
+        <article class="card">
+          <div class="gc-toolbar">
+            <div class="seg" id="gcMode" role="tablist" aria-label="View mode">
+              <button type="button" data-mode="compare" class="on">Original vs Grad-CAM</button>
+              <button type="button" data-mode="overlay">Overlay</button>
+              <button type="button" data-mode="heatmap">Heatmap only</button>
+            </div>
+            <label class="inline-range">Heatmap transparency <output id="gcOpOut">45%</output>
+              <input type="range" id="gcOp" min="0" max="100" value="45"></label>
+            <button class="btn ghost" id="gcOpReset" title="Back to default opacity from Settings"><span data-icon="reset"></span>Default</button>
+          </div>
+          <div class="gc-stage" id="gcStage"></div>
+          <div class="gc-foot">
+            <div id="gcInfo"></div>
+            <div class="btn-row">
+              <button class="btn ghost" id="gcBig"><span data-icon="maximize"></span>View larger</button>
+              <a class="btn ghost" id="gcDlHeat"><span data-icon="download"></span>Download heatmap</a>
+              <a class="btn primary" id="gcDlOver"><span data-icon="download"></span>Download overlay</a>
+            </div>
+          </div>
+          <div class="alert alert-warn"><span data-icon="alert"></span>
+            <span>Grad-CAM shows where the model's score for the selected class responded to the image. It does <b>not</b> prove the disease is present and does <b>not</b> locate a clinically confirmed lesion. Maps for classes with low probability are still drawn; with “per-class” scaling each map is stretched to its own maximum (change this in Settings).</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- History ---------- -->
+    <section class="page" id="page-history" data-route="history" hidden>
+      <h1 class="page-title"><span data-icon="history"></span>Prediction History</h1>
+      <article class="card">
+        <div class="filters">
+          <label class="search"><span data-icon="search"></span><input type="search" id="hSearch" placeholder="Search patient ID, file name or disease…" aria-label="Search records"></label>
+          <select id="hDisease" aria-label="Filter by disease"><option value="">All diseases</option></select>
+          <label class="date">From <input type="date" id="hFrom"></label>
+          <label class="date">To <input type="date" id="hTo"></label>
+          <button class="btn ghost" id="hClear"><span data-icon="x"></span>Clear filters</button>
+        </div>
+        <p class="note" id="hCount"></p>
+        <div class="table-wrap"><table class="table" id="hTable">
+          <thead><tr><th>Scan</th><th>ID</th><th>Patient ID / File</th><th>Predicted disease</th><th>Confidence</th><th>Date &amp; time</th><th class="r">Actions</th></tr></thead>
+          <tbody id="hBody"></tbody></table></div>
+        <div id="hEmpty"></div>
+      </article>
+    </section>
+
+    <!-- ---------- Reports ---------- -->
+    <section class="page" id="page-reports" data-route="reports" hidden>
+      <h1 class="page-title"><span data-icon="file-text"></span>Medical Reports</h1>
+      <div id="rpEmpty"></div>
+      <div class="grid-two" id="rpBody" hidden>
+        <article class="card">
+          <header class="card-h"><span data-icon="file-text"></span><h2>Generate PDF Report</h2></header>
+          <label class="field">Analysis
+            <select id="rpSelect"></select></label>
+          <label class="field">Patient ID <small>(optional)</small>
+            <span class="inline"><input type="text" id="rpPatient" maxlength="64" placeholder="e.g. P-0042" autocomplete="off">
+            <button class="btn ghost" id="rpSave">Save ID</button></span></label>
+          <div class="btn-row wide">
+            <a class="btn primary big" id="rpDownload"><span data-icon="download"></span>Download PDF</a>
+            <a class="btn ghost" id="rpOpen" target="_blank" rel="noopener"><span data-icon="eye"></span>Open in new tab</a>
+          </div>
+          <p class="note">Report contents and options (patient ID, institution name, all five heatmaps) follow your <a href="#settings">Settings</a>.</p>
+        </article>
+        <article class="card">
+          <header class="card-h"><span data-icon="eye"></span><h2>Report Summary</h2></header>
+          <div id="rpPreview"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- About ---------- -->
+    <section class="page" id="page-about" data-route="about" hidden>
+      <h1 class="page-title"><span data-icon="info"></span>About Project</h1>
+      <div id="aboutBody" class="about"><div class="skeleton tall"></div></div>
+    </section>
+
+    <!-- ---------- Settings ---------- -->
+    <section class="page" id="page-settings" data-route="settings" hidden>
+      <h1 class="page-title"><span data-icon="settings"></span>Settings</h1>
+      <div class="grid-two settings-grid">
+        <article class="card">
+          <header class="card-h"><span data-icon="eye"></span><h2>Theme</h2></header>
+          <div class="theme-cards" id="setTheme" role="radiogroup" aria-label="Theme">
+            <button type="button" role="radio" data-theme-opt="midnight"><i class="sw sw-midnight"></i>Midnight blue</button>
+            <button type="button" role="radio" data-theme-opt="carbon"><i class="sw sw-carbon"></i>Carbon</button>
+            <button type="button" role="radio" data-theme-opt="light"><i class="sw sw-light"></i>Light</button>
+          </div>
+          <header class="card-h sub"><span data-icon="image"></span><h2>Image Display</h2></header>
+          <label class="field">Default brightness <output id="setBrightOut">100%</output><input type="range" id="setBright" min="50" max="150"></label>
+          <label class="field">Default contrast <output id="setContrastOut">100%</output><input type="range" id="setContrast" min="50" max="150"></label>
+          <header class="card-h sub"><span data-icon="sparkles"></span><h2>Grad-CAM</h2></header>
+          <label class="field">Default heatmap opacity <output id="setOpOut">45%</output><input type="range" id="setOp" min="0" max="100"></label>
+          <label class="field">Heatmap intensity scaling
+            <select id="setScale"><option value="per_class">Per class (each map uses its own maximum)</option>
+              <option value="shared">Shared (all five maps on one scale)</option></select></label>
+        </article>
+        <article class="card">
+          <header class="card-h"><span data-icon="file-text"></span><h2>Report Preferences</h2></header>
+          <label class="field">Institution name <small>(printed on reports, optional)</small><input type="text" id="setInst" maxlength="120"></label>
+          <label class="check"><input type="checkbox" id="setRepPid"><span>Include patient ID in reports</span></label>
+          <label class="check"><input type="checkbox" id="setRepAll"><span>Include all five Grad-CAM heatmaps</span></label>
+          <div class="btn-row wide">
+            <button class="btn primary" id="setSave" disabled>Save settings</button>
+            <button class="btn ghost" id="setReset">Restore defaults</button>
+          </div>
+          <header class="card-h sub"><span data-icon="trash"></span><h2>Data</h2></header>
+          <p class="note">Stored predictions: <b id="setCount">0</b>. Clearing deletes every record, image and heatmap from this computer.</p>
+          <button class="btn danger" id="setClear"><span data-icon="trash"></span>Clear history…</button>
+          <header class="card-h sub"><span data-icon="info"></span><h2>Application Information</h2></header>
+          <dl class="meta" id="setInfo"></dl>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============================== DIALOGS ============================== -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="btn-row end"><button class="btn ghost" id="modalCancel">Cancel</button><button class="btn primary" id="modalOk">OK</button></div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image preview">
+  <button class="icon-btn lb-close" id="lbClose" aria-label="Close" data-icon="x"></button>
+  <div class="lb-body" id="lbBody"></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/assets/js/core.js"></script>
+<script src="/assets/js/views.js"></script>
+<script src="/assets/js/pages1.js"></script>
+<script src="/assets/js/pages2.js"></script>
+<script src="/assets/js/lung3d.js"></script>
+<script src="/assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThoraxAI | Clinical Radiology Workstation</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">✚</div>
+            <div>
+                <h2>Thorax<span>AI</span></h2>
+                <small>RADIOLOGY WORKSTATION</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a class="nav-item active" href="/">▦ &nbsp; Dashboard</a>
+        <a class="nav-item" href="#examination">◉ &nbsp; CT Examination</a>
+        <a class="nav-item" href="#analysis">▤ &nbsp; AI Analysis</a>
+        <a class="nav-item" href="#staging">✚ &nbsp; Clinical Assessment</a>
+
+        <div class="sidebar-bottom">
+            <div class="system-status"><span></span> AI ENGINE ONLINE</div>
+            <small>Research Prototype · V1</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">WORKSPACE / DASHBOARD</div>
+                <h1>Radiology Dashboard</h1>
+            </div>
+            <div class="top-right">
+                <span class="status-pill">● SYSTEM ACTIVE</span>
+                <div class="avatar">AI</div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">AI-ASSISTED THORACIC IMAGING</p>
+                <h2>CT Examination Workspace</h2>
+                <p>Five-class lung disease classification with explainable AI visualization and clinical assessment.</p>
+            </div>
+            <div class="welcome-icon">✚</div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <small>AI MODEL</small>
+                <h3>EfficientNet-B0</h3>
+                <span>V1 · Five classes</span>
+            </div>
+            <div class="stat-card">
+                <small>INPUT MODALITY</small>
+                <h3>CT SCAN</h3>
+                <span>Chest imaging</span>
+            </div>
+            <div class="stat-card">
+                <small>MODEL TEST ACCURACY</small>
+                <h3>81.97%</h3>
+                <span>Image-level evaluation</span>
+            </div>
+        </section>
+
+        <!-- TOP: ORIGINAL IMAGE AND GRAD-CAM -->
+
+        <section class="viewer-grid" id="examination">
+
+            <div class="panel viewer-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Original CT Image</h3>
+                        <p>Upload and examine scan</p>
+                    </div>
+                    <span class="live-tag">IMAGE INPUT</span>
+                </div>
+
+                <div class="image-viewer" id="scanView">
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <div class="upload-icon">⇧</div>
+                        <h3>Upload CT Image</h3>
+                        <p>Select an axial chest CT image</p>
+                        <label for="ctImage" class="upload-btn">Browse Images</label>
+                        <input type="file" id="ctImage"
+                               accept=".png,.jpg,.jpeg" hidden>
+                        <small>PNG / JPG · Maximum 10 MB</small>
+                    </div>
+
+                    <img id="previewImage" alt="Original CT image" hidden>
+                </div>
+
+                <div class="scan-toolbar">
+                    <span>ORIGINAL SCAN</span>
+                    <button id="resetImage" class="secondary-btn">Reset</button>
+                </div>
+
+
+                    <button id="analyzeBtn" class="analyze-btn">
+                        ✦ &nbsp; Analyze CT Image
+                    </button>
+
+                    <p class="form-note">
+                        Use anonymized or synthetic patient details.
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel viewer-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Grad-CAM Visualization</h3>
+                        <p id="heatmapSubtitle">Model attention visualization</p>
+                    </div>
+                    <span class="live-tag">EXPLAINABLE AI</span>
+                </div>
+
+                <div class="image-viewer heatmap-viewer" id="heatmapView">
+                    <div class="heatmap-placeholder" id="heatmapPlaceholder">
+                        <div class="result-symbol">◉</div>
+                        <h3>Heatmap Awaiting Analysis</h3>
+                        <p>Analyze a CT image to generate the Grad-CAM overlay.</p>
+                    </div>
+
+                    <img id="heatmapImage"
+                         alt="Grad-CAM attention overlay" hidden>
+                </div>
+
+                <div class="heatmap-legend">
+                    <span><i class="legend-low"></i> Lower activation</span>
+                    <span><i class="legend-high"></i> Higher activation</span>
+                </div>
+
+                <p class="form-note">
+                    Heatmap represents regions influencing the model score,
+                    not confirmed disease boundaries.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- FULL WIDTH AI ANALYSIS -->
+
+        <section class="panel full-panel" id="analysis">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>AI Analysis Report</h3>
+                    <p>Five-class classification results from V1</p>
+                </div>
+                <span class="live-tag">MODEL OUTPUT</span>
+            </div>
+
+            <div id="emptyResult" class="empty-result">
+                <div class="result-symbol">⌁</div>
+                <h3>Awaiting Image Analysis</h3>
+                <p>Upload a CT image and select Analyze to view results.</p>
+            </div>
+
+            <div id="resultContent" hidden>
+
+                <div class="prediction-box">
+                    <div>
+                        <small>PRIMARY MODEL PREDICTION</small>
+                        <h2 id="predictionName">—</h2>
+                    </div>
+                    <div class="prediction-score">
+                        <small>MODEL SCORE</small>
+                        <h2 id="predictionConfidence">—</h2>
+                    </div>
+                </div>
+
+                <div class="report-note" id="reportNote"></div>
+
+                <p class="form-note">
+                    Model score is a classification confidence score,
+                    not a clinically calibrated probability.
+                </p>
+
+            </div>
+        </section>
+
+        <!-- FULL WIDTH INTERACTIVE DISEASE GRAPH -->
+
+        <section class="panel full-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Disease Probability Analysis</h3>
+                    <p>Click a disease bar to view its Grad-CAM heatmap</p>
+                </div>
+                <span class="live-tag">INTERACTIVE GRAPH</span>
+            </div>
+
+            <div id="probabilityList" class="probability-list">
+                <div class="empty-result">
+                    <p>Probability graph will appear after image analysis.</p>
+                </div>
+            </div>
+
+            <p class="form-note">
+                Selecting a disease generates a class-specific Grad-CAM
+                visualization using the same uploaded CT image.
+            </p>
+
+        </section>
+
+        <!-- CLINICAL STAGING AND PROGRESSION -->
+
+        <section class="panel full-panel" id="staging">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Clinical Staging & Progression Assessment</h3>
+                    <p>Disease-specific clinical evaluation</p>
+                </div>
+                <span class="live-tag">CLINICAL MODULE</span>
+            </div>
+
+            <div class="staging-grid">
+
+                <div class="stage-card">
+                    <small>SELECTED DISEASE</small>
+                    <h3 id="stageDisease">Awaiting analysis</h3>
+                    <p>Selected classification category</p>
+                </div>
+
+                <div class="stage-card">
+                    <small>CLINICAL STAGE</small>
+                    <h3 id="currentStage">Not assessed</h3>
+                    <p id="stageDescription">
+                        Requires disease-specific clinical information.
+                    </p>
+                </div>
+
+                <div class="stage-card">
+                    <small>TIME TO NEXT STAGE</small>
+                    <h3 id="progressionTime">Not available</h3>
+                    <p>
+                        Requires longitudinal patient follow-up data
+                        and a validated progression model.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="clinical-information">
+                <h4>Clinical Assessment Criteria</h4>
+                <div id="clinicalCriteria">
+                    Select a disease from the probability graph to
+                    display its clinical assessment requirements.
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                <strong>Important medical limitation</strong>
+                <p>
+                    AI classification confidence cannot determine disease
+                    stage or progression time. Clinical staging must use
+                    appropriate disease-specific criteria and qualified
+                    medical assessment. This research prototype does not
+                    provide medical diagnosis or treatment recommendations.
+                </p>
+            </div>
+
+        </section>
+
+        <footer>
+            ThoraxAI · Research Prototype · EfficientNet-B0 · V1
+        </footer>
+
+    </main>
+</div>
+
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

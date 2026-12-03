@@ -1,0 +1,10 @@
+Evaluation Metric,Result
+Accuracy,0.819672131147541
+Precision (macro),0.8473854731382066
+Recall (macro),0.8334325396825395
+F1-Score (macro),0.836629446210809
+Macro F1-Score,0.836629446210809
+Precision (weighted),0.8324930991926263
+Recall (weighted),0.819672131147541
+F1-Score (weighted),0.8227919333967018
+ROC-AUC (macro OVR),0.962347307371586

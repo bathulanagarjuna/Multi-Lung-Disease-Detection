@@ -1,0 +1,225 @@
+{
+  "results_folder": "results_five_class",
+  "classes": [
+    "COVID-19",
+    "Normal",
+    "Pneumonia",
+    "Tuberculosis",
+    "Lung Cancer"
+  ],
+  "architecture": "EfficientNet-B0 (timm), ImageNet-pretrained initialisation, 5-class linear head",
+  "input_size": 224,
+  "test_metrics": {
+    "Accuracy": 0.819672131147541,
+    "Precision (macro)": 0.8473854731382066,
+    "Recall (macro)": 0.8334325396825395,
+    "F1-Score (macro)": 0.836629446210809,
+    "Macro F1-Score": 0.836629446210809,
+    "Precision (weighted)": 0.8324930991926263,
+    "Recall (weighted)": 0.819672131147541,
+    "F1-Score (weighted)": 0.8227919333967018,
+    "ROC-AUC (macro OVR)": 0.962347307371586
+  },
+  "per_class": {
+    "COVID-19": {
+      "precision": 0.8189655172413793,
+      "recall": 0.753968253968254,
+      "f1-score": 0.7851239669421488,
+      "support": 252.0
+    },
+    "Normal": {
+      "precision": 0.5722222222222222,
+      "recall": 0.7152777777777778,
+      "f1-score": 0.6358024691358025,
+      "support": 144.0
+    },
+    "Pneumonia": {
+      "precision": 0.8701298701298701,
+      "recall": 0.6979166666666666,
+      "f1-score": 0.7745664739884393,
+      "support": 96.0
+    },
+    "Tuberculosis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 120.0
+    },
+    "Lung Cancer": {
+      "precision": 0.975609756097561,
+      "recall": 1.0,
+      "f1-score": 0.9876543209876544,
+      "support": 120.0
+    }
+  },
+  "confusion_matrix": {
+    "rows_true": [
+      "COVID-19",
+      "Normal",
+      "Pneumonia",
+      "Tuberculosis",
+      "Lung Cancer"
+    ],
+    "cols_pred": [
+      "COVID-19",
+      "Normal",
+      "Pneumonia",
+      "Tuberculosis",
+      "Lung Cancer"
+    ],
+    "values": [
+      [
+        190,
+        52,
+        8,
+        0,
+        2
+      ],
+      [
+        38,
+        103,
+        2,
+        0,
+        1
+      ],
+      [
+        4,
+        25,
+        67,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        120,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        120
+      ]
+    ]
+  },
+  "split_images": {
+    "test": {
+      "COVID-19": 252,
+      "Normal": 144,
+      "Pneumonia": 96,
+      "Tuberculosis": 120,
+      "Lung Cancer": 120
+    },
+    "train": {
+      "COVID-19": 1164,
+      "Normal": 624,
+      "Pneumonia": 468,
+      "Tuberculosis": 420,
+      "Lung Cancer": 504
+    },
+    "validation": {
+      "COVID-19": 252,
+      "Normal": 132,
+      "Pneumonia": 96,
+      "Tuberculosis": 60,
+      "Lung Cancer": 108
+    }
+  },
+  "split_patients": {
+    "COVID-19": {
+      "test": 21,
+      "train": 97,
+      "validation": 21
+    },
+    "Normal": {
+      "test": 12,
+      "train": 52,
+      "validation": 11
+    },
+    "Pneumonia": {
+      "test": 8,
+      "train": 39,
+      "validation": 8
+    },
+    "Tuberculosis": {
+      "test": 2,
+      "train": 7,
+      "validation": 1
+    },
+    "Lung Cancer": {
+      "test": 10,
+      "train": 42,
+      "validation": 9
+    }
+  },
+  "class_sources": {
+    "COVID-19": {
+      "source": [
+        "COVID-CT-MD"
+      ],
+      "reference_standard": [
+        "Unanimous agreement of 3 radiologists"
+      ],
+      "images": 1668,
+      "patients": 139
+    },
+    "Normal": {
+      "source": [
+        "COVID-CT-MD"
+      ],
+      "reference_standard": [
+        "Unanimous agreement of 3 radiologists"
+      ],
+      "images": 900,
+      "patients": 75
+    },
+    "Pneumonia": {
+      "source": [
+        "COVID-CT-MD"
+      ],
+      "reference_standard": [
+        "Unanimous agreement of 3 radiologists"
+      ],
+      "images": 660,
+      "patients": 55
+    },
+    "Tuberculosis": {
+      "source": [
+        "Mycobacterial CT Imaging Dataset"
+      ],
+      "reference_standard": [
+        "Dataset TB label"
+      ],
+      "images": 600,
+      "patients": 10
+    },
+    "Lung Cancer": {
+      "source": [
+        "TCIA LungCT-Diagnosis"
+      ],
+      "reference_standard": [
+        "TCIA collection diagnosis"
+      ],
+      "images": 732,
+      "patients": 61
+    }
+  },
+  "training": {
+    "epochs_run": 10,
+    "best_epoch_by_validation_loss": 7,
+    "best_validation_loss": 0.5969979174013288,
+    "final_train_accuracy": 0.9132075471698112,
+    "final_validation_accuracy": 0.7561728395061729,
+    "optimizer": "AdamW (lr 1e-4, weight decay 1e-4)",
+    "scheduler": "ReduceLROnPlateau (factor 0.5, patience 3) on validation loss",
+    "loss": "Cross-entropy with inverse-frequency class weights",
+    "augmentation": "RandAugment (2 ops, magnitude 9), training split only",
+    "preprocessing": "CLAHE on the LAB L-channel (clip limit 2.0, 8x8 tiles), resize 224x224, ImageNet normalisation",
+    "split": "Patient-grouped train / validation / test (no patient appears in more than one split)",
+    "batch_size": 4,
+    "seed": 42
+  }
+}
