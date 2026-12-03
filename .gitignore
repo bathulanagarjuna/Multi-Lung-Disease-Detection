@@ -8,3 +8,7 @@ __pycache__/
 Thumbs.db
 node_modules/
 *.log
+
+# Runtime uploads and database
+backend/data/records/
+backend/data/predictions.db
